@@ -1,6 +1,6 @@
 /* ==========================================================
    Ledger — Daily Task Manager
-   Stage 3: mark complete, edit, delete
+   Palette: charcoal ink / warm paper / amber accent / moss done
    ========================================================== */
 
 :root {
@@ -27,6 +27,9 @@ body {
   margin: 0;
   min-height: 100vh;
   background: var(--paper);
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px);
+  background-size: 100% 2.2rem;
   color: var(--ink);
   font-family: 'Inter', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -40,6 +43,13 @@ body {
 
 /* ---------- Header ---------- */
 
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 0.75rem;
+}
+
 .eyebrow {
   font-size: 0.7rem;
   font-weight: 700;
@@ -48,12 +58,18 @@ body {
   color: var(--amber-deep);
 }
 
+.date {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
 .title {
   font-family: 'Fraunces', serif;
   font-size: clamp(2.1rem, 6vw, 2.75rem);
   font-weight: 600;
   line-height: 1.1;
-  margin: 0.35rem 0;
+  margin: 0 0 0.35rem;
   letter-spacing: -0.01em;
 }
 
@@ -115,6 +131,11 @@ body {
   font-family: 'Inter', sans-serif;
   font-size: 0.95rem;
   color: var(--ink);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.task-input::placeholder {
+  color: #A8A296;
 }
 
 .task-input:focus {
@@ -125,6 +146,7 @@ body {
 
 .task-input.input-invalid {
   border-color: var(--rust);
+  box-shadow: 0 0 0 3px rgba(193, 72, 59, 0.16);
 }
 
 .btn-add {
@@ -138,10 +160,15 @@ body {
   font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
+  transition: background 0.15s ease, transform 0.05s ease;
 }
 
 .btn-add:hover {
   background: var(--amber-deep);
+}
+
+.btn-add:active {
+  transform: scale(0.97);
 }
 
 .form-error {
@@ -150,6 +177,36 @@ body {
   color: var(--rust);
   font-size: 0.82rem;
   font-weight: 500;
+}
+
+/* ---------- Filter bar ---------- */
+
+.filter-bar {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 1.1rem;
+}
+
+.filter-btn {
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.filter-btn:hover {
+  border-color: var(--ink-soft);
+}
+
+.filter-btn.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
 }
 
 /* ---------- Task list ---------- */
@@ -172,6 +229,12 @@ body {
   border-radius: var(--radius);
   padding: 0.8rem 0.9rem;
   box-shadow: var(--shadow);
+  animation: rise 0.18s ease;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .task-item.completed {
@@ -191,6 +254,7 @@ body {
   align-items: center;
   justify-content: center;
   color: transparent;
+  transition: all 0.15s ease;
 }
 
 .check-btn:hover {
@@ -244,6 +308,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .icon-btn:hover {
@@ -296,11 +361,26 @@ body {
     width: 100%;
   }
 
+  .stats {
+    gap: 0.5rem;
+  }
+
+  .stat {
+    padding: 0.7rem 0.5rem;
+  }
+
   .stat-value {
     font-size: 1.3rem;
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .task-item {
+    animation: none;
+  }
+}
+
+/* Keyboard focus visibility */
 button:focus-visible,
 input:focus-visible {
   outline: 2px solid var(--amber-deep);

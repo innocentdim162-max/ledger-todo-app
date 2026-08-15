@@ -14,7 +14,10 @@
   <div class="page">
 
     <header class="header">
-      <span class="eyebrow">Today's ledger</span>
+      <div class="header-top">
+        <span class="eyebrow">Today's ledger</span>
+        <span class="date" id="todayDate"></span>
+      </div>
       <h1 class="title">What's on the list?</h1>
       <p class="subtitle">Add it, work it, tick it off.</p>
     </header>
@@ -48,6 +51,12 @@
       </button>
     </form>
     <p class="form-error" id="formError" role="alert"></p>
+
+    <div class="filter-bar" role="tablist" aria-label="Filter tasks">
+      <button class="filter-btn active" data-filter="all" role="tab" aria-selected="true">All</button>
+      <button class="filter-btn" data-filter="pending" role="tab" aria-selected="false">Pending</button>
+      <button class="filter-btn" data-filter="completed" role="tab" aria-selected="false">Completed</button>
+    </div>
 
     <ul class="task-list" id="taskList" aria-live="polite"></ul>
 
