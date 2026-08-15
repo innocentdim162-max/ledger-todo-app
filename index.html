@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ledger — Daily Task Manager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="page">
+
+    <header class="header">
+      <span class="eyebrow">Today's ledger</span>
+      <h1 class="title">What's on the list?</h1>
+      <p class="subtitle">Add it, work it, tick it off.</p>
+    </header>
+
+    <section class="stats" aria-label="Task summary">
+      <div class="stat">
+        <span class="stat-value" id="statTotal">0</span>
+        <span class="stat-label">Total tasks</span>
+      </div>
+    </section>
+
+    <form id="taskForm" class="task-form" novalidate>
+      <input
+        type="text"
+        id="taskInput"
+        class="task-input"
+        placeholder="e.g. Finish Section 3 requirements"
+        autocomplete="off"
+        maxlength="120"
+      />
+      <button type="submit" class="btn-add">
+        <span>Add task</span>
+      </button>
+    </form>
+    <p class="form-error" id="formError" role="alert"></p>
+
+    <ul class="task-list" id="taskList" aria-live="polite"></ul>
+
+    <div class="empty-state" id="emptyState">
+      <span class="empty-mark">—</span>
+      <p>Nothing here yet. Add your first task above.</p>
+    </div>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
