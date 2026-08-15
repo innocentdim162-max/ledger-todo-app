@@ -1,15 +1,12 @@
 /* ==========================================================
    Ledger — Daily Task Manager
-   Stage 2: add + display tasks only.
-   In-memory for now — localStorage persistence comes in a later commit.
+   Stage 3: mark complete, edit, delete.
+   Still in-memory — localStorage persistence lands next commit.
    ========================================================== */
 
 /**
  * TaskManager
- * Owns the task array and the operations on it. Starting small on
- * purpose: this stage only needs add + read, so that's all it has.
- * Complete/edit/delete/localStorage get added to this same class
- * in the next two commits.
+ * Owns the task array and every operation on it.
  */
 class TaskManager {
   constructor() {
@@ -35,14 +32,44 @@ class TaskManager {
     return { ok: true, task };
   }
 
-  getStats() {
-    // Loop requirement: count tasks explicitly rather than
-    // relying only on .length, since later stages need done/pending too.
-    let count = 0;
-    for (let i = 0; i < this.tasks.length; i++) {
-      count++;
+  editTask(id, newText) {
+    const trimmed = newText.trim();
+    if (trimmed === "") {
+      return { ok: false, error: "Task can't be empty." };
     }
-    return { total: count };
+
+    const task = this.tasks.find((t) => t.id === id);
+    if (!task) {
+      return { ok: false, error: "Task not found." };
+    }
+
+    task.text = trimmed;
+    return { ok: true, task };
+  }
+
+  toggleComplete(id) {
+    const task = this.tasks.find((t) => t.id === id);
+    if (!task) return;
+    task.completed = !task.completed;
+  }
+
+  deleteTask(id) {
+    this.tasks = this.tasks.filter((t) => t.id !== id);
+  }
+
+  getStats() {
+    // Loop requirement: tally completed/pending explicitly.
+    let done = 0;
+    for (let i = 0; i < this.tasks.length; i++) {
+      if (this.tasks[i].completed) {
+        done++;
+      }
+    }
+    return {
+      total: this.tasks.length,
+      done,
+      pending: this.tasks.length - done,
+    };
   }
 }
 
@@ -51,6 +78,7 @@ class TaskManager {
 // ==========================================================
 
 const manager = new TaskManager();
+let editingId = null;
 
 const taskForm = document.getElementById("taskForm");
 const taskInput = document.getElementById("taskInput");
@@ -58,6 +86,8 @@ const formError = document.getElementById("formError");
 const taskList = document.getElementById("taskList");
 const emptyState = document.getElementById("emptyState");
 const statTotal = document.getElementById("statTotal");
+const statDone = document.getElementById("statDone");
+const statPending = document.getElementById("statPending");
 
 function escapeHtml(str) {
   const div = document.createElement("div");
@@ -76,14 +106,41 @@ function render() {
 
   manager.tasks.forEach((task) => {
     const li = document.createElement("li");
-    li.className = "task-item";
+    li.className = "task-item" + (task.completed ? " completed" : "");
     li.dataset.id = task.id;
-    li.innerHTML = `<span class="task-text">${escapeHtml(task.text)}</span>`;
+
+    if (editingId === task.id) {
+      li.innerHTML = `
+        <button class="check-btn" aria-label="Toggle complete" disabled></button>
+        <input type="text" class="task-edit-input" value="${escapeHtml(task.text)}" maxlength="120" />
+        <div class="task-actions">
+          <button class="icon-btn save" aria-label="Save task" data-action="save">✓</button>
+          <button class="icon-btn delete" aria-label="Cancel edit" data-action="cancel">✕</button>
+        </div>
+      `;
+    } else {
+      li.innerHTML = `
+        <button class="check-btn" aria-label="Toggle complete" data-action="toggle">
+          ${task.completed ? "✓" : ""}
+        </button>
+        <span class="task-text">${escapeHtml(task.text)}</span>
+        <div class="task-actions">
+          <button class="icon-btn edit" aria-label="Edit task" data-action="edit">✎</button>
+          <button class="icon-btn delete" aria-label="Delete task" data-action="delete">🗑</button>
+        </div>
+      `;
+    }
+
     taskList.appendChild(li);
   });
 
-  statTotal.textContent = manager.getStats().total;
+  const stats = manager.getStats();
+  statTotal.textContent = stats.total;
+  statDone.textContent = stats.done;
+  statPending.textContent = stats.pending;
 }
+
+// ---------- Add task ----------
 
 taskForm.addEventListener("submit", (e) => {
   e.preventDefault();
@@ -100,6 +157,45 @@ taskForm.addEventListener("submit", (e) => {
   taskInput.value = "";
   taskInput.focus();
   render();
+});
+
+// ---------- List actions (event delegation) ----------
+
+taskList.addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-action]");
+  if (!btn) return;
+
+  const li = e.target.closest(".task-item");
+  const id = li.dataset.id;
+  const action = btn.dataset.action;
+
+  if (action === "toggle") {
+    manager.toggleComplete(id);
+    render();
+  } else if (action === "delete") {
+    manager.deleteTask(id);
+    render();
+  } else if (action === "edit") {
+    editingId = id;
+    render();
+    const input = taskList.querySelector(".task-edit-input");
+    if (input) {
+      input.focus();
+      input.select();
+    }
+  } else if (action === "save") {
+    const input = li.querySelector(".task-edit-input");
+    const result = manager.editTask(id, input.value);
+    if (result.ok) {
+      editingId = null;
+      render();
+    } else {
+      input.classList.add("input-invalid");
+    }
+  } else if (action === "cancel") {
+    editingId = null;
+    render();
+  }
 });
 
 render();
